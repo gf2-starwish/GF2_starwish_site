@@ -2,8 +2,9 @@
 <html lang="zh-Hant"><head><meta name="robots" content="noindex"><meta charset="utf-8"><title>閃耀星願第三期｜GF2 閃耀星願總榜</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta property="og:title" content="閃耀星願第三期｜GF2 閃耀星願總榜"><meta property="og:description" content="1. Sokol 43,690　2. ネコ 43,390　3. 多多羅 43,210"><meta property="og:image" content="https://gf2-starwish.github.io/GF2_starwish_site/avatar/1079.webp"><meta name="theme-color" content="#34414d">
+<script>if(location.protocol!=='file:'&&location.pathname.endsWith('/index.html'))history.replaceState(null,'',location.pathname.slice(0,-10)+location.search+location.hash)</script>
 <link rel="stylesheet" href="../style.css"></head><body>
-<header><div class="in"><nav><a href="../index.html">閃耀星願總榜</a><details id="sw"><summary aria-label="切換榜單，目前是閃耀星願第三期">閃耀星願第三期</summary><ul id="boards"></ul></details></nav>
+<header><div class="in"><nav><a href="../">閃耀星願總榜</a><details id="sw"><summary aria-label="切換榜單，目前是閃耀星願第三期">閃耀星願第三期</summary><ul id="boards"></ul></details></nav>
 <div class="ttl"><h1>閃耀星願第三期</h1><div class="period">2026/12/04 05:00 - 2026/12/13 04:59</div><div id="note"></div></div>
 <div class="lineup"><a href="#1079" title="克萊妲"><img src="../avatar/1079.webp" alt="克萊妲"></a><a href="#1074" title="OTs-14"><img src="../avatar/1074.webp" alt="OTs-14"></a><a href="#1077" title="米蒂爾"><img src="../avatar/1077.webp" alt="米蒂爾"></a><a href="#1043" title="緋"><img src="../avatar/1043.webp" alt="緋"></a><a href="#1065" title="埃芙"><img src="../avatar/1065.webp" alt="埃芙"></a><a href="#1039" title="索米"><img src="../avatar/1039.webp" alt="索米"></a></div></div></header>
 <main>
@@ -25,7 +26,7 @@ const G=[...M].map(([k,a])=>({k,c:a.length,sum:a.reduce((x,r)=>x+r.s,0),top:a[0]
 const C=[['人形',0,x=>av(x.k)],['第 1 名玩家',0,x=>e(x.who.n)],['第 1 名','top'],['第 10 名','p10'],['第 100 名','p100'],['人數','c'],['總分','sum'],['總榜前 100','t100']];
 let tab='p',lim=200,sk='top',up=false;
 $('doll').innerHTML='<option value="">全部人形</option>'+G.map(x=>`<option value="${x.k}">${e(D.names[x.k])}</option>`).join('');
-$('boards').innerHTML=BOARDS.map(b=>`<li><a href="../${b[0]}/index.html"${b[0]===D.id?' aria-current="page"':''}>${e(b[1])}${b[2]?`<small>${e(b[2])}</small>`:''}</a></li>`).join('');$('sw').hidden=BOARDS.length<2;
+$('boards').innerHTML=BOARDS.map(b=>`<li><a href="../${b[0]}/"${b[0]===D.id?' aria-current="page"':''}>${e(b[1])}${b[2]?`<small>${e(b[2])}</small>`:''}</a></li>`).join('');$('sw').hidden=BOARDS.length<2;
 $('boards').onclick=v=>{const a=v.target.closest('a');if(!a)return;if(a.getAttribute('aria-current')){v.preventDefault();$('sw').open=false}else a.hash=location.hash};   // keep the doll that is open
 addEventListener('click',v=>{if(!$('sw').contains(v.target))$('sw').open=false});
 addEventListener('keydown',v=>{if(v.key==='Escape'&&$('sw').open){$('sw').open=false;$('sw').firstElementChild.focus()}});
@@ -50,7 +51,7 @@ function draw(){
  $('t').hidden=!L.length;$('none').hidden=!!L.length;$('none').textContent=`找不到「${$('q').value.trim()}」，換個關鍵字${dl&&tab==='p'?'，或改看全部人形':''}`;$('more').hidden=L.length<=lim}
 // the address keeps the view, so a doll's board can be shared: #1042 = that doll, #dolls = the 人形 tab
 function show(){const v=location.hash.slice(1),g=G.find(x=>x.k==v);tab=v==='dolls'?'d':'p';lim=200;$('q').value='';$('doll').value=g?v:'';card(tab==='p'&&g);draw()}
-function go(v){if(location.hash.slice(1)===v)show();else location.hash=v}
+function go(v){if(location.hash.slice(1)===v)show();else if(v)location.hash=v;else{history.pushState(null,'',location.pathname+location.search);show()}}   // no bare # left behind
 function card(g){$('pick').hidden=!g;if(!g)return;
  const c=(t,n)=>n==null?'':`<div><dt>${t}</dt><dd>${f(n)}</dd></div>`;
  $('pick').innerHTML=`<img src="../avatar/${g.k}.webp" alt=""><div><h2>${e(D.names[g.k])}</h2><dl>${c('第 1 名',g.top)+c('第 10 名',g.p10)+c('第 100 名',g.p100)+c('榜上人數',g.c)+c('榜上總分',g.sum)+c('總榜前 100',g.t100)}</dl><button data-a="copy">複製連結</button><button data-a="all">看全部人形</button></div>`}
