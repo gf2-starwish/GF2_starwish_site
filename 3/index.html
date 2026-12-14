@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta name="robots" content="noindex"><meta charset="utf-8"><title>閃耀星願第三期｜GF2 閃耀星願總榜</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta property="og:title" content="閃耀星願第三期｜GF2 閃耀星願總榜"><meta property="og:description" content="1. Sokol 43,690　2. ネコ 43,390　3. 多多羅 43,210"><meta property="og:image" content="https://gf2-starwish.github.io/GF2_starwish_site/avatar/1079.webp"><meta name="theme-color" content="#34414d">
+<link rel="stylesheet" href="../style.css"></head><body>
+<header><div class="in"><nav><a href="../index.html">閃耀星願總榜</a><details id="sw"><summary aria-label="切換榜單，目前是閃耀星願第三期">閃耀星願第三期</summary><ul id="boards"></ul></details></nav>
+<div class="ttl"><h1>閃耀星願第三期</h1><div class="period">2026/12/04 05:00 - 2026/12/13 04:59</div><div id="note"></div></div>
+<div class="lineup"><a href="#1079" title="克萊妲"><img src="../avatar/1079.webp" alt="克萊妲"></a><a href="#1074" title="OTs-14"><img src="../avatar/1074.webp" alt="OTs-14"></a><a href="#1077" title="米蒂爾"><img src="../avatar/1077.webp" alt="米蒂爾"></a><a href="#1043" title="緋"><img src="../avatar/1043.webp" alt="緋"></a><a href="#1065" title="埃芙"><img src="../avatar/1065.webp" alt="埃芙"></a><a href="#1039" title="索米"><img src="../avatar/1039.webp" alt="索米"></a></div></div></header>
+<main>
+<div class="bar"><button data-t="p">玩家</button><button data-t="d">人形</button>
+<select id="doll" aria-label="應援人形"></select><input id="q"><span id="n"></span></div>
+<section id="pick" hidden></section>
+<div class="wrap"><table id="t"><thead id="h"></thead><tbody id="b"></tbody></table></div><div id="none" hidden></div><button id="more">再顯示 200 列</button>
+</main>
+<script src="../data/boards.js?v=4d4cbb5f4b"></script><script src="../data/3.js?v=4d4cbb5f4b"></script>
+<script>
+const D=window.BOARD;
+if(!D||!window.BOARDS){document.querySelector('main').innerHTML='<p id="none">榜單資料沒有載入，請重新整理</p>';throw Error('board data missing')}
+const $=i=>document.getElementById(i),f=n=>n==null?'—':n.toLocaleString(),
+ e=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),
+ av=d=>`<img class="av" src="../avatar/${d}.webp" alt="" onerror="this.style.visibility='hidden'">${e(D.names[d])}`;
+const R=D.rows.map(r=>({t:r[0],s:r[1],n:r[2],g:r[3],d:r[4],p:r[5]})),M=new Map;
+for(const r of R){if(!M.has(r.d))M.set(r.d,[]);M.get(r.d).push(r)}
+const G=[...M].map(([k,a])=>({k,c:a.length,sum:a.reduce((x,r)=>x+r.s,0),top:a[0].s,who:a[0],p10:a[9]?.s??null,p100:a[99]?.s??null,t100:a.filter(r=>r.t<=100).length})).sort((a,b)=>b.top-a.top);
+const C=[['人形',0,x=>av(x.k)],['第 1 名玩家',0,x=>e(x.who.n)],['第 1 名','top'],['第 10 名','p10'],['第 100 名','p100'],['人數','c'],['總分','sum'],['總榜前 100','t100']];
+let tab='p',lim=200,sk='top',up=false;
+$('doll').innerHTML='<option value="">全部人形</option>'+G.map(x=>`<option value="${x.k}">${e(D.names[x.k])}</option>`).join('');
+$('boards').innerHTML=BOARDS.map(b=>`<li><a href="../${b[0]}/index.html"${b[0]===D.id?' aria-current="page"':''}>${e(b[1])}${b[2]?`<small>${e(b[2])}</small>`:''}</a></li>`).join('');$('sw').hidden=BOARDS.length<2;
+$('boards').onclick=v=>{const a=v.target.closest('a');if(!a)return;if(a.getAttribute('aria-current')){v.preventDefault();$('sw').open=false}else a.hash=location.hash};   // keep the doll that is open
+addEventListener('click',v=>{if(!$('sw').contains(v.target))$('sw').open=false});
+addEventListener('keydown',v=>{if(v.key==='Escape'&&$('sw').open){$('sw').open=false;$('sw').firstElementChild.focus()}});
+addEventListener('pageshow',()=>{$('sw').open=false});
+$('note').textContent=`伺服器 ${D.server}，最後更新 ${D.updated.replace(/-/g,"/")}`;
+function draw(){
+ document.querySelectorAll('[data-t]').forEach(b=>{b.classList.toggle('on',b.dataset.t===tab);b.setAttribute('aria-pressed',b.dataset.t===tab)});
+ $('t').className=tab+(tab==='p'&&$('doll').value?' one':'');$('doll').hidden=tab!=='p';$('q').placeholder=tab==='p'?'搜尋玩家':'搜尋人形';$('q').setAttribute('aria-label',$('q').placeholder);
+ const q=$('q').value.trim().toLowerCase(),dl=$('doll').value;let L,h,row;
+ if(tab==='p'){
+  L=R.filter(r=>(!dl||r.d==dl)&&(!q||r.n.toLowerCase().includes(q)));
+  const pl=(a,x)=>a===!!dl?x:'',ph='<th class="r pl">人形榜<span>名次</span></th>';   // one doll's view: her board's place sits next to the overall place
+  h='<tr><th class="r rk">總名次</th>'+pl(true,ph)+'<th class="r score">分數</th><th class="nm">玩家</th><th class="g">班組</th><th class="dl">應援人形</th>'+pl(false,ph)+'</tr>';
+  row=r=>`<tr class="${r.t<4?'top t'+r.t:''}"><td class="r rk">${r.t}</td>${pl(true,`<td class="r pl">${r.p}</td>`)}<td class="r score">${f(r.s)}</td><td class="nm">${e(r.n)}</td><td class="g">${e(r.g||'—')}</td><td class="dl" data-p="${r.p}">${av(r.d)}</td>${pl(false,`<td class="r pl">${r.p}</td>`)}</tr>`
+ }else{
+  L=G.filter(x=>!q||D.names[x.k].toLowerCase().includes(q)).sort((a,b)=>a[sk]==null||b[sk]==null?(a[sk]==null)-(b[sk]==null):(up?1:-1)*(a[sk]-b[sk]));
+  h='<tr><th class="r" rowspan="2">名次</th><th class="name" rowspan="2">人形</th><th rowspan="2">第 1 名玩家</th><th class="grp" colspan="3" scope="colgroup">分數線</th><th class="grp" colspan="3" scope="colgroup">榜上統計</th></tr><tr class="grp2">'+
+   C.filter(c=>c[1]).map(([t,k],i)=>{const on=k===sk;
+   return `<th class="sort${on?' on':''}${i%3?'':' first'}"${on?` aria-sort="${up?'ascending':'descending'}"`:''}><button data-k="${k}">${t}<span aria-hidden="true">${on&&up?'▲':'▼'}</span></button></th>`}).join('')+'</tr>';
+  row=(x,i)=>`<tr class="link" data-v="${x.k}"><td class="r">${i+1}</td>`+C.map(c=>c[1]?`<td class="r${c[1]===sk?' on':''}">${f(x[c[1]])}</td>`:`<td>${c[2](x)}</td>`).join('')+'</tr>'}
+ $('h').innerHTML=h;$('b').innerHTML=L.slice(0,lim).map(row).join('');$('n').textContent=f(L.length)+(tab==='p'?' 名玩家':' 位人形');
+ $('t').hidden=!L.length;$('none').hidden=!!L.length;$('none').textContent=`找不到「${$('q').value.trim()}」，換個關鍵字${dl&&tab==='p'?'，或改看全部人形':''}`;$('more').hidden=L.length<=lim}
+// the address keeps the view, so a doll's board can be shared: #1042 = that doll, #dolls = the 人形 tab
+function show(){const v=location.hash.slice(1),g=G.find(x=>x.k==v);tab=v==='dolls'?'d':'p';lim=200;$('q').value='';$('doll').value=g?v:'';card(tab==='p'&&g);draw()}
+function go(v){if(location.hash.slice(1)===v)show();else location.hash=v}
+function card(g){$('pick').hidden=!g;if(!g)return;
+ const c=(t,n)=>n==null?'':`<div><dt>${t}</dt><dd>${f(n)}</dd></div>`;
+ $('pick').innerHTML=`<img src="../avatar/${g.k}.webp" alt=""><div><h2>${e(D.names[g.k])}</h2><dl>${c('第 1 名',g.top)+c('第 10 名',g.p10)+c('第 100 名',g.p100)+c('榜上人數',g.c)+c('榜上總分',g.sum)+c('總榜前 100',g.t100)}</dl><button data-a="copy">複製連結</button><button data-a="all">看全部人形</button></div>`}
+$('pick').onclick=async v=>{const b=v.target.closest('button');if(!b)return;if(b.dataset.a==='all')return go('');
+ try{await navigator.clipboard.writeText(location.href);b.textContent='已複製連結'}catch{b.textContent='無法複製，請直接複製網址列'}};
+onhashchange=show;
+document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>go(b.dataset.t==='d'?'dolls':''));
+$('q').oninput=()=>{lim=200;draw()};$('doll').onchange=()=>go($('doll').value);$('more').onclick=()=>{lim+=200;draw()};
+$('h').onclick=v=>{const k=v.target.closest('[data-k]')?.dataset.k;if(k){up=k===sk&&!up;sk=k;draw();document.querySelector(`[data-k=${k}]`).focus()}};
+$('b').onclick=v=>{const t=v.target.closest('tr.link');if(t)go(t.dataset.v)};
+show();
+</script>
+<button id="top" aria-label="回到頂端" title="回到頂端" hidden><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 14l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+<script>{const b=document.getElementById('top'),s=()=>{b.hidden=scrollY<20};addEventListener('scroll',s,{passive:true});s();
+b.onclick=()=>scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}</script>
+</body></html>
